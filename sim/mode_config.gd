@@ -14,6 +14,8 @@ extends Resource
 @export var ctf_score_limit: int = 3
 ## Waves to clear to win co-op.
 @export var wave_count: int = 10
+## Rounds that win round elimination.
+@export var rounds_to_win: int = 5
 
 @export_group("Respawning")
 @export var ffa_respawn_ticks: int = 180

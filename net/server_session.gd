@@ -59,6 +59,7 @@ var loadout: Array[WeaponData] = []
 var use_primaries: bool = false
 ## GameMode.FFA or TDM (set before start()); friendly fire is a host setting.
 var game_mode: int = GameMode.FFA
+var rounds: RoundDirector
 var friendly_fire: bool = false
 var bot_difficulty: int = BotBrain.Difficulty.NORMAL
 var match_id: int = 0
@@ -178,6 +179,8 @@ func start(port: int, movement_config: MovementConfig, weapons: Array[WeaponData
 		world.configure_flags(flag_bases)
 	if game_mode == GameMode.WAVES:
 		waves = WaveDirector.new(self)
+	if game_mode == GameMode.ROUNDS:
+		rounds = RoundDirector.new(self)
 	add_child(world)
 	add_child(transport)
 	if port >= 0 or peer != null:
@@ -290,6 +293,8 @@ func _join_team(p: SimPlayer, team: int = -1) -> void:
 		team = 0 if counts[0] < counts[1] or (counts[0] == counts[1] and world.team_scores[0] <= world.team_scores[1]) else 1
 	p.team = team
 	world.respawn(p)
+	if rounds != null and phase == MatchPhase.PLAYING:
+		rounds.hold(p)
 
 
 ## Players per team, leaving out `except`.
@@ -606,11 +611,20 @@ func _update_phase() -> void:
 				_set_phase(MatchPhase.PLAYING, world.tick + time_limit_ticks)
 				if waves != null:
 					waves.reset(world.tick)
+				if rounds != null:
+					rounds.reset(world.tick)
 		MatchPhase.PLAYING:
 			if waves != null:  # co-op: the waves decide, there is no time limit
 				var decided := waves.step()
 				if decided != 0:
 					_end_match(decided)
+				return
+			if rounds != null:  # elimination; the match clock still applies
+				var winner := rounds.step()
+				if winner != 0:
+					_end_match(winner)
+				elif world.tick >= phase_ends_tick:
+					_end_match(MatchPhase.leader(_victory_scores()))
 				return
 			var scores := _victory_scores()
 			var top := -999

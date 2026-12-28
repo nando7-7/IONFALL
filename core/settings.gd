@@ -53,7 +53,7 @@ const DEFAULTS := {
 		"show_stats": true,  ## FPS and latency in the top-left corner
 	},
 	"updates": {
-		"check": true,  ## ask GitHub for a newer version at every start (Updater)
+		"check": false,  ## ask GitHub for a newer version at every start (Updater)
 	},
 	"accessibility": {
 		"hud_scale": 1.0,

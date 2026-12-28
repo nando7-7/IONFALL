@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="IONFALL"
+config/name="Blue Striker"
 config/version="1.0.0"
 run/main_scene="res://core/boot.tscn"
 run/flush_stdout_on_print=true

@@ -4,13 +4,13 @@ extends RefCounted
 ## and co-op waves. Victory is a score: a player's in FFA, a team's in the
 ## team modes (kills in TDM, captures in CTF, waves cleared in co-op).
 
-enum { FFA, TDM, CTF, WAVES }
+enum { FFA, TDM, CTF, WAVES, ROUNDS }
 
 ## Appended only: the index goes over the wire.
-const IDS := ["ffa", "tdm", "ctf", "waves"]
-const NAME_KEYS := ["MODE_FFA", "MODE_TDM", "MODE_CTF", "MODE_WAVES"]
+const IDS := ["ffa", "tdm", "ctf", "waves", "rounds"]
+const NAME_KEYS := ["MODE_FFA", "MODE_TDM", "MODE_CTF", "MODE_WAVES", "MODE_ROUNDS"]
 ## Short names for the mode choice buttons.
-const CHIP_KEYS := ["MODE_FFA", "MODE_TDM_SHORT", "MODE_CTF_SHORT", "MODE_WAVES"]
+const CHIP_KEYS := ["MODE_FFA", "MODE_TDM_SHORT", "MODE_CTF_SHORT", "MODE_WAVES", "MODE_ROUNDS"]
 ## Team 0 (cyan) spawns on the west half, team 1 (orange) on the east. In
 ## co-op the humans are team 0 and the waves team 1.
 ## The colours a host can give a team; team 0 defaults to the first, team 1
@@ -39,7 +39,7 @@ const WAVE_TEAM := 1
 
 ## Modes with two teams (team spawns, team scores, no friendly fire).
 static func is_team_mode(mode: int) -> bool:
-	return mode == TDM or mode == CTF or mode == WAVES
+	return mode == TDM or mode == CTF or mode == WAVES or mode == ROUNDS
 
 
 ## The score that wins: kills (FFA), team kills (TDM), captures (CTF),
@@ -52,6 +52,8 @@ static func score_limit(mode: int) -> int:
 			return Balance.MODES.ctf_score_limit
 		WAVES:
 			return Balance.MODES.wave_count
+		ROUNDS:
+			return Balance.MODES.rounds_to_win
 	return Balance.MODES.ffa_score_limit
 
 
